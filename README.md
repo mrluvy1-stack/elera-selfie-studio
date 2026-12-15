@@ -1,28 +1,29 @@
-# Elera Selfie Studio
+# Elera Selfie Studio — Cosmos 3 Nano test
 
-Private project for short, close-up selfie comedy videos starring Elera Sophie.
+A small Android-friendly test workflow for Elera's image-to-video generation using NVIDIA's **hosted Cosmos 3 Nano API**.
 
-## Creative target
-- Vertical 9:16 clips, typically 8–18 seconds.
-- Close-up face and shoulders; no full-body framing.
-- Casual front-camera feel with subtle handheld movement.
-- Natural speech, lip-sync, blinking, small head movements and playful expressions.
-- Short jokes ending with a smile or little laugh.
+## Run the test
 
-The first joke and performance brief are in [docs/first-video.md](docs/first-video.md).
+1. Open [the Cosmos 3 Nano notebook in Google Colab](https://colab.research.google.com/github/mrluvy1-stack/elera-selfie-studio/blob/cosmos3-nano-api-test/notebooks/cosmos3_nano_api_test.ipynb).
+2. Run the cells in order.
+3. Upload Elera's portrait when prompted.
+4. Paste your NVIDIA API key into the hidden input prompt.
+5. Wait for the video, preview it, and download it.
 
-## Experimental generation engine
-The first engine is the official [MeiGen-AI/InfiniteTalk](https://github.com/MeiGen-AI/InfiniteTalk). It supports image-plus-audio video generation and aims to align lips, head movement, posture and facial expressions.
+No model weights are downloaded and no GPU runtime is needed. The notebook sends the image and prompt to NVIDIA's hosted endpoint.
 
-This is a research model, not a phone app. It requires an NVIDIA GPU, large model checkpoints and substantial disk/RAM. Free Colab/Kaggle GPU access is not guaranteed; a free runtime may not have enough resources. The notebook is an experiment, not a promise of a successful free render.
+## What this test is — and is not
 
-## Run from Android
-Open the [Google Colab notebook](https://colab.research.google.com/github/mrluvy1-stack/elera-selfie-studio/blob/main/notebooks/infinitetalk_colab.ipynb), select a compatible GPU runtime if available, and run cells in order. Upload Elera's portrait and WAV voice audio only into the temporary notebook session.
+- Uses Cosmos 3 Nano in `image2video` mode.
+- Tests silent visual motion: blinking, head movement, shoulders and a small hand gesture.
+- Does **not** generate Elera's spoken voice or synchronise her lips to an audio file.
+- Does not guarantee influencer-quality human animation; judge the actual output.
 
-## Privacy
-- Keep this repository **Private**.
-- Never commit Elera's portrait, voice recordings, generated videos, API keys or personal account data.
+See [the test notes](docs/cosmos3-nano-test.md) for the endpoint, settings and limitations.
+
+## Security and privacy
+
+- Never commit API keys, Elera's portrait, voice recordings or generated videos.
+- The API key is requested with hidden input at runtime and is not saved by the notebook.
+- This repository is currently public. Keep all private assets and credentials out of it.
 - Follow platform synthetic-media disclosure rules. If viewers directly ask whether Elera is AI, answer honestly.
-
-## Status
-Initial scaffold. No video has been rendered yet. Next milestone: complete one short test render, then tune framing, audio and expression strength.
