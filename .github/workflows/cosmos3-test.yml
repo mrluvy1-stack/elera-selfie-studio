@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       image_path:
-        description: "Repository path to Elera's portrait, e.g. assets/elera_portrait.png"
+        description: "Repository path to Elera's portrait"
         required: true
-        default: "elera_portrait.png"
+        default: "file_00000000511881f4b1da1405ea0bfadc.png"
         type: string
       prompt:
         description: "Image-to-video movement prompt"
