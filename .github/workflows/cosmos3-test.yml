@@ -1,0 +1,91 @@
+name: Elera — NVIDIA Cosmos 3 Nano test
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_path:
+        description: "Repository path to Elera's portrait, e.g. assets/elera_portrait.png"
+        required: true
+        default: "assets/elera_portrait.png"
+        type: string
+      prompt:
+        description: "Image-to-video movement prompt"
+        required: true
+        default: "Photorealistic vertical selfie video of the same adult woman in the reference image. Preserve her exact identity, face, hairstyle, clothing and setting. She looks into the camera, blinks naturally, gives a small warm smile, gently turns her head, shifts her shoulders, briefly raises one hand for a small conversational gesture, then returns to a relaxed centered pose. Natural human timing, smooth continuous movement, stable face and background, one continuous shot, no cuts, no scene change, no extra people, no text. Silent video."
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Call NVIDIA Cosmos 3 Nano hosted API
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          IMAGE_PATH: ${{ inputs.image_path }}
+          PROMPT: ${{ inputs.prompt }}
+        run: |
+          python - <<'PY'
+          import base64, json, mimetypes, os, pathlib, requests, sys
+
+          key = os.environ.get("NVIDIA_API_KEY", "")
+          if not key:
+              sys.exit("Missing repository secret NVIDIA_API_KEY.")
+
+          image_path = pathlib.Path(os.environ["IMAGE_PATH"])
+          if not image_path.is_file():
+              sys.exit(f"Portrait not found: {image_path}. Upload it to the repository first.")
+
+          mime = mimetypes.guess_type(image_path.name)[0]
+          if mime not in ("image/jpeg", "image/png", "image/webp"):
+              sys.exit("Portrait must be JPG, PNG, or WebP.")
+
+          image_data = base64.b64encode(image_path.read_bytes()).decode("ascii")
+          payload = {
+              "model_mode": "image2video",
+              "prompt": os.environ["PROMPT"],
+              "input_reference": f"data:{mime};base64,{image_data}",
+              "resolution": "480_9_16",
+              "num_frames": 49,
+              "num_inference_steps": 35,
+              "fps": 24
+          }
+
+          print(f"Sending {image_path.name} to NVIDIA Cosmos 3 Nano (hosted API)...")
+          response = requests.post(
+              "https://ai.api.nvidia.com/v1/cosmos/nvidia/cosmos3-nano",
+              headers={
+                  "Authorization": f"Bearer {key}",
+                  "Accept": "application/json",
+                  "Content-Type": "application/json"
+              },
+              json=payload,
+              timeout=1500
+          )
+          if not response.ok:
+              print(f"NVIDIA HTTP {response.status_code}")
+              print(response.text[:5000])
+              response.raise_for_status()
+
+          result = response.json()
+          if not result.get("b64_video"):
+              sys.exit(f"NVIDIA response did not contain b64_video. Keys: {list(result)}")
+
+          output = pathlib.Path("elera_cosmos3_nano_test.mp4")
+          output.write_bytes(base64.b64decode(result["b64_video"], validate=True))
+          print(f"Generated video: {output} ({output.stat().st_size:,} bytes)")
+          PY
+
+      - name: Save generated video as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: elera-cosmos3-nano-video
+          path: elera_cosmos3_nano_test.mp4
+          if-no-files-found: error
+          retention-days: 7
