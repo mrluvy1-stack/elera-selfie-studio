@@ -6,7 +6,7 @@ on:
       image_path:
         description: "Repository path to Elera's portrait, e.g. assets/elera_portrait.png"
         required: true
-        default: "assets/elera_portrait.png"
+        default: "elera_portrait.png"
         type: string
       prompt:
         description: "Image-to-video movement prompt"
